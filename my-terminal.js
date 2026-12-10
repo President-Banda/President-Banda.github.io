@@ -10,6 +10,47 @@ const home = "/portfolio";
 const directories = ["about", "projects", "credentials", "contact"];
 const commandHistory = [];
 const sessionLimit = 24;
+const jokes = [
+  "Why do programmers prefer dark mode? Because light attracts bugs.",
+  "A SQL query walks into a bar, sees two tables, and asks: May I join you?",
+  "Why did the developer go broke? They used up all their cache.",
+  "Why was the JavaScript developer sad? They didn’t know how to console themselves.",
+  "Why do programmers mix up Halloween and Christmas? OCT 31 equals DEC 25.",
+  "Why did the developer quit the band? Too many unresolved dependencies.",
+  "How does a computer get drunk? It takes screenshots.",
+  "Why did the integer need a break? It was under too much stress to be positive.",
+  "Why do programmers hate nature? It has too many bugs and no issue tracker.",
+  "Why did the function cross the road? Its caller was on the other side.",
+];
+const fireFrames = [
+  [
+    "        .                 *",
+    "              )     .",
+    "    *        /\\             )",
+    "         )  (  )   /\\      /\\",
+    "   /\\   /\\ / )  \\ (  )  ) (  )",
+    "  (  ) (  (   (  )/  \\ /\\ /  \\",
+    "_/^^^^\\/^^^^\\_/^^^\\_/^^\\_/^^^\\__",
+  ],
+  [
+    "    *               .",
+    "           .                 )",
+    "          )         )       /\\",
+    "   )     /\\    .   /\\   )  (  )",
+    "  /\\    (  )  /\\  (  ) /\\ /  \\",
+    " (  )   / )  (  ) /   (  (  ) )",
+    "_/^^^\\_/^^^^\\/^^^\\_/^^\\_/^^^^^\\_",
+  ],
+  [
+    "              .           *",
+    "   .                  )",
+    "         )     *     /\\",
+    "        /\\       )  (  )    )",
+    "  /\\   (  )   ) /\\  /  \\   /\\",
+    " (  ) /  ( \\ /\\(  )(   )  (  )",
+    "_/^^^\\_/^^^\\/^^^^\\_/^^^\\_/^^^^\\_",
+  ],
+];
 let directory = home;
 let historyIndex = 0;
 let draft = "";
@@ -22,16 +63,18 @@ const commands = new Map([
   ["credentials", ["See selected credentials", entry => showSection(entry, "credentials")]],
   ["contact", ["Find me online", entry => showSection(entry, "contact")]],
   ["help", ["Show available commands", showHelp]],
-  ["ls", ["List a directory", listDirectory]],
+  ["ls", ["List folders, permissions and dates (also ls -l)", (entry, path) => listDirectory(entry, path, "ls")]],
+  ["tree", ["Show the directory tree expanded", (entry, path) => listDirectory(entry, path, "tree")]],
   ["cd", ["Change directory, e.g. cd projects", changeDirectory]],
   ["pwd", ["Print the current path", entry => print(entry, directory)]],
   ["cat", ["Read a file, e.g. cat ~/about/readme.txt", readFile]],
   ["whoami", ["Show the portfolio owner", entry => print(entry, "Albert Banda · @President-Banda")]],
   ["echo", ["Print text", (entry, args) => print(entry, args)]],
-  ["joke", ["Tell a programming joke", tellJoke]],
+  ["joke", ["Tell a random joke, or choose one with joke 1–10", tellJoke]],
+  ["rm", ["Burn the terminal transcript with ASCII fire", burnScreen]],
   ["record", ["Save a session link with record start or record stop", recordSession]],
   ["credits", ["Show the inspiration for this site", showCredits]],
-  ["clear", ["Clear the screen", clearScreen]],
+  ["clear", ["Clear the screen", () => resetScreen()]],
 ]);
 
 function print(entry, text, className = "output-text") {
@@ -93,25 +136,75 @@ function changeDirectory(entry, args) {
   }
   directory = path;
   promptPath.textContent = "~" + directory.slice(home.length);
+  if (!args || args === "~" || args === "~/") resetScreen(true);
 }
 
-function listDirectory(entry, args) {
-  const path = resolvePath(args || ".");
-  const list = document.createElement("ul");
-  list.className = "output-list listed-files";
-  const section = sectionAt(path);
-  const items = path === home
-    ? directories.map(name => [name + "/", "cd ~/" + name])
-    : [["readme.txt", "cat ~/" + section + "/readme.txt"]];
+function fileIcon(type, section = "") {
+  const icon = document.createElement("span");
+  icon.className = "file-icon file-icon-" + type;
+  if (section) icon.classList.add("file-icon-" + section);
+  icon.setAttribute("aria-hidden", "true");
+  return icon;
+}
 
+function listingDetails(row, section, isFolder) {
+  row.classList.add("listing-row");
+  const mode = document.createElement("span");
+  mode.className = "listing-mode";
+  mode.textContent = isFolder ? "dr-xr-xr-x" : "-r--r--r--";
+  mode.title = isFolder ? "Read and traverse" : "Read only";
+
+  const modified = document.createElement("time");
+  modified.dateTime = document.getElementById(section + "-content").dataset.modified;
+  modified.textContent = modified.dateTime;
+  row.prepend(mode, modified);
+}
+
+function readmeItem(section) {
+  const item = document.createElement("li");
+  const button = commandButton("readme.txt", "cat ~/" + section + "/readme.txt");
+  button.classList.add("listing-name");
+  button.prepend(fileIcon("document"));
+  item.append(button);
+  listingDetails(item, section, false);
+  return item;
+}
+
+function listDirectory(entry, args, command) {
+  if (command === "ls") args = args.replace(/^-l(?:\s+|$)/, "");
+  const path = resolvePath(args || ".");
+  const section = sectionAt(path);
   if (path !== home && !section) {
-    print(entry, "ls: no such directory: " + args, "error");
+    print(entry, command + ": no such directory: " + args, "error");
     return;
   }
 
-  for (const [name, command] of items) {
+  const list = document.createElement("ul");
+  list.className = "files-list";
+  if (section) {
+    list.append(readmeItem(section));
+    entry.append(list);
+    return;
+  }
+
+  for (const name of directories) {
     const item = document.createElement("li");
-    item.append(commandButton(name, command));
+    item.className = "folder-row";
+    const folder = document.createElement("details");
+    folder.open = command === "tree";
+    const label = document.createElement("summary");
+    const folderName = document.createElement("span");
+    folderName.className = "listing-name";
+    folderName.append(fileIcon("folder", name), name + "/");
+    label.append(folderName);
+    listingDetails(label, name, true);
+    const children = document.createElement("ul");
+    children.className = "files-list folder-children";
+    children.append(readmeItem(name));
+    folder.append(label, children);
+    const enter = commandButton("cd", "cd ~/" + name);
+    enter.setAttribute("aria-label", "Change directory to " + name);
+    item.append(folder, enter);
     list.append(item);
   }
   entry.append(list);
@@ -125,10 +218,16 @@ function readFile(entry, args) {
 }
 
 function tellJoke(entry, args, replay) {
-  const joke = "Why do programmers prefer dark mode? Because light attracts bugs.";
+  if (args && (!/^[1-9]\d*$/.test(args) || Number(args) > jokes.length)) {
+    print(entry, "Usage: joke [1–" + jokes.length + "]", "error");
+    return;
+  }
+  const index = args ? Number(args) - 1 : Math.floor(Math.random() * jokes.length);
+  const joke = jokes[index];
+  const recordedCommand = "joke " + (index + 1);
   if (replay || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     print(entry, joke);
-    return;
+    return recordedCommand;
   }
   const visible = print(entry, "");
   visible.setAttribute("aria-hidden", "true");
@@ -143,6 +242,7 @@ function tellJoke(entry, args, replay) {
     visible.textContent = joke.slice(0, length);
     scrollToOutput();
   }, 22);
+  return recordedCommand;
 }
 
 function showCredits(entry) {
@@ -153,9 +253,43 @@ function showCredits(entry) {
   line.append(link, ".");
 }
 
-function clearScreen() {
-  welcome.hidden = true;
+function resetScreen(showWelcome = false) {
+  document.querySelector(".ascii-fire")?.remove();
+  welcome.hidden = !showWelcome;
   output.replaceChildren();
+}
+
+function burnScreen(entry, args, replay) {
+  resetScreen();
+  const ashes = document.createElement("div");
+  ashes.className = "entry";
+  print(ashes, "Nothing but ASCII ashes. Type cd ~ to return home.");
+  output.append(ashes);
+  if (replay || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const fire = document.createElement("div");
+  fire.className = "ascii-fire";
+  fire.setAttribute("aria-hidden", "true");
+  const flames = document.createElement("pre");
+  fire.append(flames);
+  document.body.append(fire);
+
+  let frame = 0;
+  const draw = () => {
+    flames.textContent = fireFrames[0].map((_, row) =>
+      Array.from({ length: 5 }, (_, column) =>
+        fireFrames[(frame + column) % fireFrames.length][row].padEnd(36),
+      ).join(""),
+    ).join("\n");
+    frame += 1;
+  };
+  draw();
+  const flicker = setInterval(() => {
+    if (fire.isConnected) draw();
+    else clearInterval(flicker);
+  }, 145);
+  fire.addEventListener("animationend", () => fire.remove(), { once: true });
+  setTimeout(() => fire.remove(), 2000);
 }
 
 function recordSession(entry, action) {
@@ -201,7 +335,7 @@ function replaySession() {
 }
 
 function scrollToOutput() {
-  screen.scrollTop = screen.scrollHeight;
+  screen.scrollTop = output.childElementCount ? screen.scrollHeight : 0;
 }
 
 function run(raw, replay = false) {
@@ -227,11 +361,12 @@ function run(raw, replay = false) {
   commandLine.append(highlighted, line.slice(token.length));
   output.append(entry);
 
-  if (command) command[1](entry, line.slice(token.length).trimStart(), replay);
+  let recordedCommand;
+  if (command) recordedCommand = command[1](entry, line.slice(token.length).trimStart(), replay);
   else print(entry, name + ": command not found. Try help.", "error");
 
   if (recording && command && name !== "record") {
-    recording.lines.push(line);
+    recording.lines.push(typeof recordedCommand === "string" ? recordedCommand : line);
     if (recording.lines.length === sessionLimit) {
       const notice = document.createElement("div");
       notice.className = "entry";
@@ -247,12 +382,14 @@ function completeCommand(event) {
   const value = input.value;
   if (event.shiftKey || !value.trim() || value === lastCompletion) return;
 
-  const [command, path] = value.trimStart().split(/\s+/, 2);
+  const [command, argument, target] = value.trimStart().split(/\s+/, 3);
   const name = command.toLowerCase();
+  const longListing = name === "ls" && argument === "-l";
+  const path = longListing ? target ?? "" : argument;
   let completions;
   if (path === undefined) {
     completions = [...commands.keys()].filter(candidate => candidate.startsWith(name));
-  } else if (["cd", "ls", "cat"].includes(name)) {
+  } else if (["cd", "ls", "tree", "cat"].includes(name)) {
     const slash = path.lastIndexOf("/");
     const prefix = path.slice(0, slash + 1);
     const parent = resolvePath(prefix || ".");
@@ -262,7 +399,7 @@ function completeCommand(event) {
     completions = names
       .map(candidate => prefix + candidate)
       .filter(candidate => candidate.startsWith(path))
-      .map(candidate => command + " " + candidate);
+      .map(candidate => command + (longListing ? " -l " : " ") + candidate);
   } else {
     return;
   }
