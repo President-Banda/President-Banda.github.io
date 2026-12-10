@@ -1,14 +1,141 @@
-<!DOCTYPE html>
-<html>
-
+<!doctype html>
+<html lang="en">
 <head>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jquery.terminal/css/jquery.terminal.min.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the work and credentials of Albert Banda, founder of SkyView Analytics Center and Champion AWS Authorized Instructor.">
+  <meta name="theme-color" content="#f4f0e6">
+  <title>Albert Banda — Terminal Portfolio</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="my-terminal.js" defer></script>
 </head>
-
 <body>
-    <script src="https://cdn.jsdelivr.net/npm/jquery"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jquery.terminal/js/jquery.terminal.min.js"></script>
-    <script src="my-terminal.js"></script>
-</body>
+  <div class="page">
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="Albert Banda, home">
+        <span class="brand-icon" aria-hidden="true">&gt;_</span>
+        <span>albert<span class="brand-divider">/</span>banda</span>
+      </a>
+      <a class="github-link" href="https://github.com/President-Banda">GitHub <span aria-hidden="true">↗</span></a>
+    </header>
 
+    <main>
+      <div class="workspace-heading">
+        <h2>Terminal portfolio</h2>
+        <span aria-hidden="true">~/portfolio</span>
+      </div>
+
+      <div class="workspace">
+        <section class="terminal" aria-label="Interactive portfolio terminal">
+          <div class="terminal-titlebar">
+            <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>visitor@albert-banda</span>
+            <span class="terminal-mode" aria-hidden="true">bash</span>
+          </div>
+          <div class="terminal-screen" id="terminal-screen">
+            <div class="welcome" id="welcome">
+              <p class="welcome-command" aria-hidden="true"><span>~</span> $ whoami</p>
+              <h1 class="ascii-name">
+                <span class="sr-only">President</span>
+                <span class="ascii-word" aria-hidden="true">█████                    ██    ██
+██  ██                         ██              ██
+██  ██ ██ ██  ███   ████ ██  ████  ███  ████  █████
+█████  ████  ██ ██ ██    ██ ██ ██ ██ ██ ██ ██  ██
+██     ██    █████  ███  ██ ██ ██ █████ ██ ██  ██
+██     ██    ██       ██ ██ ██ ██ ██    ██ ██  ██
+██     ██     ████ ████  ██  ████  ████ ██ ██   ███</span>
+              </h1>
+              <p class="welcome-role">Albert Banda · Cloud engineer</p>
+              <p class="welcome-detail">Founder of SkyView Analytics Center and Champion AWS Authorized Instructor.</p>
+              <p class="welcome-hint">Start with <button type="button" class="inline-command" data-command="help">help</button> for commands or <button type="button" class="inline-command" data-command="ls">ls</button> to explore.</p>
+            </div>
+            <div class="terminal-output" id="terminal-output" role="log" aria-label="Command output"></div>
+          </div>
+
+          <form class="prompt-form" id="terminal-form" hidden>
+            <label class="prompt" for="command-input">
+              <span class="sr-only">Terminal command</span>
+              <span aria-hidden="true" class="prompt-path">~</span>
+              <span aria-hidden="true">$</span>
+            </label>
+            <input id="command-input" type="text" name="command" placeholder="Type a command…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="300">
+            <button class="run-button" type="submit" aria-label="Run command">↵</button>
+          </form>
+          <noscript><p class="no-script">Enable JavaScript to use the terminal. You can still visit my GitHub from the link above.</p></noscript>
+        </section>
+
+        <aside class="sidebar" aria-label="Terminal shortcuts">
+          <section class="sidebar-section">
+            <h2>Quick commands</h2>
+            <div class="shortcuts">
+              <button type="button" data-command="about"><span class="shortcut-name"><span aria-hidden="true">&gt;</span> about</span><span class="shortcut-description">Meet Albert</span><span class="shortcut-arrow" aria-hidden="true">↗</span></button>
+              <button type="button" data-command="projects"><span class="shortcut-name"><span aria-hidden="true">&gt;</span> projects</span><span class="shortcut-description">Browse my work</span><span class="shortcut-arrow" aria-hidden="true">↗</span></button>
+              <button type="button" data-command="credentials"><span class="shortcut-name"><span aria-hidden="true">&gt;</span> credentials</span><span class="shortcut-description">Training and certifications</span><span class="shortcut-arrow" aria-hidden="true">↗</span></button>
+              <button type="button" data-command="contact"><span class="shortcut-name"><span aria-hidden="true">&gt;</span> contact</span><span class="shortcut-description">Find me online</span><span class="shortcut-arrow" aria-hidden="true">↗</span></button>
+            </div>
+          </section>
+          <section class="sidebar-section keyboard">
+            <h2>Keyboard</h2>
+            <dl>
+              <div><dt><kbd>Tab</kbd></dt><dd>Complete</dd></div>
+              <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>History</dd></div>
+              <div><dt><kbd>Enter</kbd></dt><dd>Run command</dd></div>
+            </dl>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>Albert Banda</span>
+      <button type="button" data-command="credits">Credits <span aria-hidden="true">↗</span></button>
+    </footer>
+  </div>
+
+  <template id="about-content">
+    <h2>About</h2>
+    <p>I’m Albert Banda, founder, CEO and CTO of <a href="https://skyviewanalytics.dev/">SkyView Analytics Center</a> in Lilongwe, Malawi.</p>
+    <p>I lead engineering across cloud infrastructure, DevOps and backend systems, with a focus on automated deployments, monitoring and recovery. I also teach cloud engineering as a Champion AWS Authorized Instructor.</p>
+  </template>
+  <template id="projects-content">
+    <h2>Projects</h2>
+    <dl class="portfolio-list">
+      <div>
+        <dt><a href="https://skyviewanalytics.dev/">SkyView Analytics Center ↗</a></dt>
+        <dd>Cloud hosting, AI/ML infrastructure, software development and technical training.</dd>
+      </div>
+      <div>
+        <dt>Cropcare Malawi</dt>
+        <dd>SkyView brought Cropcare’s mobile API online by configuring its backend and database on a lightweight VPS and automating deployments.</dd>
+      </div>
+      <div>
+        <dt><a href="https://auxanofarm.online/">Auxano Farm ↗</a></dt>
+        <dd>SkyView built an online storefront for customers to browse and order produce and poultry.</dd>
+      </div>
+      <div>
+        <dt><a href="https://github.com/President-Banda/President-Banda.github.io">Terminal Portfolio ↗</a></dt>
+        <dd>This browser-based terminal, built with HTML, CSS and JavaScript.</dd>
+      </div>
+    </dl>
+  </template>
+  <template id="credentials-content">
+    <h2>Selected credentials</h2>
+    <ul class="portfolio-list">
+      <li>Champion AWS Authorized Instructor</li>
+      <li>AWS Certified DevOps Engineer – Professional</li>
+      <li>AWS Certified Solutions Architect – Professional</li>
+      <li>AWS Certified Machine Learning Engineer – Associate</li>
+      <li>Kubernetes and Cloud Native Associate (KCNA)</li>
+    </ul>
+    <p><a href="https://www.credly.com/users/albert-banda">View my badges on Credly ↗</a></p>
+  </template>
+  <template id="contact-content">
+    <h2>Contact</h2>
+    <ul class="portfolio-list">
+      <li><a href="https://www.linkedin.com/in/albertbanda-tech/">LinkedIn ↗</a></li>
+      <li><a href="https://github.com/President-Banda">GitHub · @President-Banda ↗</a></li>
+      <li>SkyView enquiries · <a href="mailto:info@skyviewanalytics.dev">info@skyviewanalytics.dev</a></li>
+    </ul>
+  </template>
+</body>
 </html>
