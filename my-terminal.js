@@ -22,6 +22,24 @@ const jokes = [
   "Why do programmers hate nature? It has too many bugs and no issue tracker.",
   "Why did the function cross the road? Its caller was on the other side.",
 ];
+const lightningBolt = [
+  "              /|",
+  "             / |",
+  "            /  |",
+  "           /   |",
+  "          /    |",
+  "         /     |",
+  "        /      |____",
+  "       /________    /",
+  "               /   /",
+  "              /   /",
+  "             /   /",
+  "            /   /",
+  "           /   /",
+  "          /   /",
+  "         /   /",
+  "        /___/",
+].join("\n");
 const fireFrames = [
   [
     "        .                 *",
@@ -71,7 +89,7 @@ const commands = new Map([
   ["whoami", ["Show the portfolio owner", entry => print(entry, "Albert Banda · @President-Banda")]],
   ["echo", ["Print text", (entry, args) => print(entry, args)]],
   ["joke", ["Tell a random joke, or choose one with joke 1–10", tellJoke]],
-  ["rm", ["Burn the terminal transcript with ASCII fire", burnScreen]],
+  ["rm", ["Burn the transcript, or use rm -Rf for a 10-second storm", burnScreen]],
   ["record", ["Save a session link with record start or record stop", recordSession]],
   ["credits", ["Show the inspiration for this site", showCredits]],
   ["clear", ["Clear the screen", () => resetScreen()]],
@@ -267,29 +285,60 @@ function burnScreen(entry, args, replay) {
   output.append(ashes);
   if (replay || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  const storm = /^-Rf(?:\s|$)/.test(args);
+  const duration = storm ? 10000 : 1650;
   const fire = document.createElement("div");
   fire.className = "ascii-fire";
+  if (storm) fire.classList.add("ascii-storm");
   fire.setAttribute("aria-hidden", "true");
+  fire.style.setProperty("--fire-duration", duration + "ms");
   const flames = document.createElement("pre");
+  flames.className = "ascii-fire-flames";
   fire.append(flames);
+  if (storm) {
+    for (const [position, delay] of [["26%", "1.4s"], ["73%", "4.2s"], ["52%", "7s"]]) {
+      const bolt = document.createElement("pre");
+      bolt.className = "ascii-lightning";
+      bolt.style.setProperty("--bolt-x", position);
+      bolt.style.setProperty("--bolt-delay", delay);
+      bolt.textContent = lightningBolt;
+      fire.append(bolt);
+    }
+  }
   document.body.append(fire);
 
+  const tileWidth = 36;
+  const tileHeight = fireFrames[0].length;
   let frame = 0;
   const draw = () => {
-    flames.textContent = fireFrames[0].map((_, row) =>
-      Array.from({ length: 5 }, (_, column) =>
-        fireFrames[(frame + column) % fireFrames.length][row].padEnd(36),
-      ).join(""),
-    ).join("\n");
+    let rows = tileHeight;
+    let columns = 5;
+    if (storm) {
+      const { fontSize, lineHeight } = getComputedStyle(flames);
+      rows = Math.ceil(fire.clientHeight / parseFloat(lineHeight)) + 1;
+      columns = Math.ceil(fire.clientWidth / (tileWidth * parseFloat(fontSize) / 2)) + 1;
+    }
+    flames.textContent = Array.from({ length: rows }, (_, row) => {
+      const band = Math.floor(row / tileHeight);
+      return Array.from({ length: columns }, (_, column) => {
+        const tile = fireFrames[(frame + column + band * 2) % fireFrames.length];
+        return tile[row % tileHeight].padEnd(tileWidth);
+      }).join("").slice((band % 3) * 9);
+    }).join("\n");
     frame += 1;
   };
   draw();
   const flicker = setInterval(() => {
     if (fire.isConnected) draw();
-    else clearInterval(flicker);
+    else endFire();
   }, 145);
-  fire.addEventListener("animationend", () => fire.remove(), { once: true });
-  setTimeout(() => fire.remove(), 2000);
+  const endTimer = setTimeout(endFire, duration);
+
+  function endFire() {
+    clearInterval(flicker);
+    clearTimeout(endTimer);
+    fire.remove();
+  }
 }
 
 function recordSession(entry, action) {
