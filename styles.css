@@ -137,23 +137,21 @@ main { padding-top: clamp(28px, 6vw, 80px); }
     repeating-linear-gradient(0deg, #ffffff03 0 1px, transparent 1px 5px);
 }
 
+.welcome { container-type: inline-size; }
 .welcome p { margin: 0; }
 .welcome-command, .welcome-hint { color: #b9b6a3; font-size: .9rem; }
 .welcome-command span, .prompt-path { color: var(--gold); }
 
 .ascii-name {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .7em 2.8ch;
   margin: 2.3rem 0 1.9rem;
   color: var(--gold);
-  font-size: clamp(9px, 1.2vw, 17px);
+  font-size: min(17px, 1.82cqi);
   font-weight: 400;
   line-height: 1;
   text-shadow: 0 0 21px #f5b85140;
 }
 
-.ascii-word { white-space: pre; }
+.ascii-word { display: block; white-space: pre; }
 .welcome-role { color: #faf2dc; font-weight: 700; }
 .welcome .welcome-detail { margin-top: .35rem; color: #d6d0bd; }
 .welcome .welcome-hint { margin-top: 1.15rem; }
@@ -295,13 +293,11 @@ kbd {
   .page { width: calc(100% - 36px); }
   .workspace { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .sidebar { grid-template-columns: 1fr minmax(150px, .55fr); }
-  .ascii-name { font-size: clamp(9px, 2.2vw, 16px); }
 }
 
 @media (max-width: 470px) {
   .site-header { min-height: 65px; }
   .terminal-screen { height: clamp(315px, 48svh, 420px); }
-  .ascii-name { font-size: clamp(6px, 2.2vw, 10px); }
   .terminal-titlebar { font-size: .71rem; }
   .prompt-form input { font-size: 16px; }
   .sidebar { grid-template-columns: 1fr; }
