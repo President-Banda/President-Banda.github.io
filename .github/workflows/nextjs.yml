@@ -29,7 +29,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p out
-          cp index.html styles.css my-terminal.js out/
+          cp index.html styles.css my-terminal.js favicon.png out/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

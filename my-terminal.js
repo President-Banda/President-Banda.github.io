@@ -40,6 +40,18 @@ const lightningBolt = [
   "         /   /",
   "        /___/",
 ].join("\n");
+const ashPile = [
+  "                   .",
+  "             )        .",
+  "            (   .      )",
+  "         .   )        (",
+  "          _.-:~:..:_",
+  "     __..-:::::..:::-..__",
+  "  ._/.:.::.#:..:.:..#::.:\\_.",
+  " /::..:#:..:.::..::.#:..:.::\\",
+  " \\_..::...:._::._:...::..:_/",
+  "    `--..__........__..--'",
+].join("\n");
 const fireFrames = [
   [
     "        .                 *",
@@ -81,7 +93,7 @@ const commands = new Map([
   ["credentials", ["See selected credentials", entry => showSection(entry, "credentials")]],
   ["contact", ["Find me online", entry => showSection(entry, "contact")]],
   ["help", ["Show available commands", showHelp]],
-  ["ls", ["List folders, permissions and dates (also ls -l)", (entry, path) => listDirectory(entry, path, "ls")]],
+  ["ls", ["List files with Unix-style details (also ls -l)", (entry, path) => listDirectory(entry, path, "ls")]],
   ["tree", ["Show the directory tree expanded", (entry, path) => listDirectory(entry, path, "tree")]],
   ["cd", ["Change directory, e.g. cd projects", changeDirectory]],
   ["pwd", ["Print the current path", entry => print(entry, directory)]],
@@ -167,15 +179,34 @@ function fileIcon(type, section = "") {
 
 function listingDetails(row, section, isFolder) {
   row.classList.add("listing-row");
-  const mode = document.createElement("span");
-  mode.className = "listing-mode";
-  mode.textContent = isFolder ? "dr-xr-xr-x" : "-r--r--r--";
-  mode.title = isFolder ? "Read and traverse" : "Read only";
-
+  const template = document.getElementById(section + "-content");
+  let size = 4096;
+  if (!isFolder) {
+    const text = template.content.textContent.split("\n").map(line => line.trim()).filter(Boolean).join("\n");
+    size = new TextEncoder().encode(text + "\n").length;
+  }
+  const metadata = document.createElement("span");
+  metadata.className = "listing-meta";
+  const fields = [
+    ["mode", isFolder ? "dr-xr-xr-x" : "-r--r--r--", "Permissions"],
+    ["links", isFolder ? "2" : "1", "Hard links"],
+    ["owner", "albert", "Owner"],
+    ["group", "users", "Group"],
+    ["size", size, "Size in bytes"],
+  ];
+  for (const [field, value, title] of fields) {
+    const column = document.createElement("span");
+    column.className = "listing-" + field;
+    column.title = title;
+    column.textContent = value;
+    metadata.append(column);
+  }
   const modified = document.createElement("time");
-  modified.dateTime = document.getElementById(section + "-content").dataset.modified;
+  modified.dateTime = template.dataset.modified;
   modified.textContent = modified.dateTime;
-  row.prepend(mode, modified);
+  modified.title = "Last modified";
+  metadata.append(modified);
+  row.prepend(metadata);
 }
 
 function readmeItem(section) {
@@ -273,19 +304,40 @@ function showCredits(entry) {
 
 function resetScreen(showWelcome = false) {
   document.querySelector(".ascii-fire")?.remove();
+  screen.classList.remove("terminal-ashes");
   welcome.hidden = !showWelcome;
   output.replaceChildren();
 }
 
-function burnScreen(entry, args, replay) {
-  resetScreen();
+function revealAshes(transcript, storm) {
+  welcome.hidden = true;
+  for (const entry of transcript) entry.remove();
   const ashes = document.createElement("div");
   ashes.className = "entry";
+  if (storm) {
+    screen.classList.add("terminal-ashes");
+    ashes.classList.add("ashes-reveal");
+    const graphic = document.createElement("pre");
+    graphic.className = "ashes-art";
+    graphic.setAttribute("aria-hidden", "true");
+    graphic.textContent = ashPile;
+    ashes.append(graphic);
+  }
   print(ashes, "Nothing but ASCII ashes. Type cd ~ to return home.");
-  output.append(ashes);
-  if (replay || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  output.prepend(ashes);
+  scrollToOutput();
+}
 
+function burnScreen(entry, args, replay) {
   const storm = /^-Rf(?:\s|$)/.test(args);
+  if (storm) document.querySelector(".ascii-fire")?.remove();
+  else resetScreen();
+
+  const transcript = Array.from(output.children);
+  const animate = !replay && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!storm || !animate) revealAshes(transcript, storm);
+  if (!animate) return;
+
   const duration = storm ? 10000 : 1650;
   const fire = document.createElement("div");
   fire.className = "ascii-fire";
@@ -332,10 +384,14 @@ function burnScreen(entry, args, replay) {
     if (fire.isConnected) draw();
     else endFire();
   }, 145);
+  const revealTimer = storm ? setTimeout(() => {
+    if (fire.isConnected) revealAshes(transcript, true);
+  }, 9000) : null;
   const endTimer = setTimeout(endFire, duration);
 
   function endFire() {
     clearInterval(flicker);
+    clearTimeout(revealTimer);
     clearTimeout(endTimer);
     fire.remove();
   }

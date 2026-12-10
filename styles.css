@@ -11,7 +11,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; }
+body { position: relative; min-height: 100vh; min-height: 100dvh; margin: 0; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; text-underline-offset: .23em; }
@@ -127,6 +127,7 @@ main { padding-top: clamp(28px, 6vw, 80px); }
 
 .terminal-screen {
   --inset: clamp(20px, 4vw, 52px);
+  container-type: inline-size;
   height: clamp(365px, 52vh, 530px);
   padding: var(--inset);
   overflow-y: auto;
@@ -135,6 +136,30 @@ main { padding-top: clamp(28px, 6vw, 80px); }
   background:
     radial-gradient(ellipse at 100% 0%, #bb8a2521, transparent 58%),
     repeating-linear-gradient(0deg, #ffffff03 0 1px, transparent 1px 5px);
+}
+
+.terminal-ashes {
+  background:
+    radial-gradient(ellipse at 50% 72%, #a46d3d24, transparent 60%),
+    repeating-linear-gradient(0deg, #ffffff03 0 1px, transparent 1px 5px),
+    #191816;
+}
+
+.ashes-reveal {
+  display: grid;
+  justify-items: center;
+  padding-block: clamp(16px, 4vh, 36px);
+  color: #d7cbb9;
+  text-align: center;
+}
+
+.ashes-art {
+  margin: 0 0 .85em;
+  color: transparent;
+  background: linear-gradient(#d5cdbd 5%, #afa294 48%, #cc9b68 76%, #8c7868);
+  background-clip: text;
+  font: 700 clamp(10px, 1.6vw, 20px)/1 "Cascadia Mono", Consolas, monospace;
+  white-space: pre;
 }
 
 .welcome { container-type: inline-size; }
@@ -181,11 +206,16 @@ main { padding-top: clamp(28px, 6vw, 80px); }
 .portfolio-list dd { margin: .13em 0 0; color: #d6d0bd; }
 .output-list { display: grid; gap: .4rem; list-style: none; margin: .5rem 0 0; padding: 0; }
 .output-list .inline-command { margin-inline-end: .7em; }
-.files-list { display: grid; gap: .4rem; width: min(100%, 50ch); margin: .55rem 0 0; padding: 0; list-style: none; }
+.files-list { display: grid; gap: .4rem; width: min(100%, 64ch); margin: .55rem 0 0; padding: 0; list-style: none; }
 .folder-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: 1ch; }
 .folder-row > button { justify-self: start; color: #d6d0bd; font-size: .86em; }
-.listing-row { display: grid; grid-template-columns: 10ch 10ch minmax(0, 1fr); align-items: baseline; gap: 0 1.1ch; }
-.listing-row time, .listing-mode { color: #a9a694; white-space: nowrap; }
+.listing-row { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 0 1.1ch; }
+.listing-meta { display: flex; flex-wrap: wrap; column-gap: .9ch; color: #a9a694; white-space: nowrap; }
+.listing-mode, .listing-meta time { min-width: 10ch; }
+.listing-links { min-width: 2ch; }
+.listing-owner { min-width: 6ch; }
+.listing-group { min-width: 5ch; }
+.listing-size { min-width: 5ch; text-align: right; }
 .listing-name { justify-self: start; white-space: nowrap; }
 .folder-row summary { border-radius: 3px; color: var(--gold); cursor: pointer; }
 .folder-row summary::-webkit-details-marker { display: none; }
@@ -306,6 +336,7 @@ main { padding-top: clamp(28px, 6vw, 80px); }
 }
 
 .ascii-storm {
+  position: absolute;
   background:
     radial-gradient(ellipse at 20% 75%, #e85c382e, transparent 68%),
     radial-gradient(ellipse at 78% 30%, #fa60253b, transparent 60%),
@@ -328,7 +359,7 @@ main { padding-top: clamp(28px, 6vw, 80px); }
 .ascii-storm .ascii-fire-flames { padding-bottom: 0; }
 
 .ascii-lightning {
-  position: absolute;
+  position: fixed;
   top: 5vh;
   left: var(--bolt-x);
   margin: 0;
@@ -349,10 +380,9 @@ main { padding-top: clamp(28px, 6vw, 80px); }
 }
 
 @keyframes ascii-storm {
-  0% { opacity: 0; clip-path: inset(82% 0 0); }
-  6% { opacity: 1; }
-  18%, 90% { opacity: 1; clip-path: inset(0); }
-  100% { opacity: 0; clip-path: inset(0); }
+  0% { opacity: .35; }
+  8%, 90% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @keyframes ascii-strike {
@@ -440,10 +470,10 @@ kbd {
   .sidebar { grid-template-columns: 1fr minmax(150px, .55fr); }
 }
 
-@media (max-width: 540px) {
-  .listing-row { grid-template-columns: max-content max-content; }
-  .listing-row > .listing-name { grid-column: 1 / -1; grid-row: 1; }
-  .listing-row time, .listing-mode { font-size: .88em; }
+@container (max-width: 500px) {
+  .listing-row { grid-template-columns: minmax(0, 1fr); }
+  .listing-row > .listing-name { grid-row: 1; }
+  .listing-meta { font-size: .88em; }
 }
 
 @media (max-width: 470px) {
